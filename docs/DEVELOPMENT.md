@@ -120,3 +120,8 @@ The console tests run a fake `claude` built with the solution (`tests/Claushh.Fa
 The icons in `web/public/file-icons/` and their name map `web/src/app/core/icons/file-icon-map.ts` are copies, so
 builds and tests never need the package. After changing the selection (`ALLOWED` in `web/scripts/file-icons.mjs`) or
 updating `material-icon-theme` (a devDependency), run `cd web && node scripts/file-icons.mjs` and commit both.
+
+## Agent branches
+
+Branches whose names start with `agent/` are created by [CADE](https://github.com/Zambrzyckii/CADE), one branch per
+task, and CADE opens a pull request from each. The owner reviews and merges these pull requests; CADE never merges.
