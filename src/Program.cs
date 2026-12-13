@@ -7,6 +7,7 @@ using Claushh.Api.Data;
 using Claushh.Api.Files;
 using Claushh.Api.Frontend;
 using Claushh.Api.Git;
+using Claushh.Api.Health;
 using Claushh.Api.Web;
 using Claushh.Api.Auth.Passkeys;
 using Claushh.Api.Platform;
@@ -95,7 +96,8 @@ app.UseHubOriginCheck();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
+// Outside the /api group: anonymous and without the XSRF token.
+app.MapHealthEndpoints();
 var api = app.MapGroup("/api").RequireXsrfToken();
 api.MapAuthEndpoints().MapSessionEndpoints().MapPasskeyEndpoints().MapFileEndpoints().MapSearchEndpoints().MapWorkspaceEndpoints().MapGitEndpoints().MapTerminalEndpoints();
 // Unknown /api paths: 401 without a session (fallback policy), 404 with one, never another handler's response.
