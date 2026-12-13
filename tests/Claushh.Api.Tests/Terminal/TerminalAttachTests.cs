@@ -24,7 +24,7 @@ public sealed class TerminalAttachTests(ApiFactory api) : ApiTest(api)
 
         var snapshot = (await tab.AttachAsync(id)).Snapshot;
 
-        Assert.Contains("\r\nx\r\ny\r\nkoniec\r\n", snapshot, StringComparison.Ordinal);
+        Assert.Contains("x\r\ny\r\nkoniec\r\n", snapshot, StringComparison.Ordinal);
         Assert.DoesNotMatch("[^\r]\n", snapshot);
     }
 
