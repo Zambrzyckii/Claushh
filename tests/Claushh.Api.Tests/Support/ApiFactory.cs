@@ -37,7 +37,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string UserName = "owner";
     public const string Password = "correct horse battery";
 
-    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:17").Build();
+    // An external database named by CLAUSHH_TEST_DATABASE replaces the container, for machines without Docker. Building
+    // a container already looks for a Docker daemon, so none is built then. Read here only: the variable is never set
+    // for, or passed to, a process the API starts (ChildEnvironment passes nothing through).
+    private readonly string? _externalDb = Environment.GetEnvironmentVariable("CLAUSHH_TEST_DATABASE") is { Length: > 0 } external ? external : null;
+    private readonly PostgreSqlContainer? _db;
 
     public TestClock Clock { get; } = new();
     public string TotpKey { get; private set; } = "";
@@ -148,6 +152,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public ApiFactory()
     {
+        _db = _externalDb is null ? new PostgreSqlBuilder("postgres:17").Build() : null;
         Git = new TestGit(this);
         Claude = new TestClaude(ClaudeHome);
         // Never read by the API: the terminal tests check that they do not reach a shell. In production the API's
@@ -211,7 +216,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Claushh", _db.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:Claushh", _externalDb ?? _db!.GetConnectionString());
         builder.UseSetting("Projects:Root", ProjectsRoot);
         builder.UseSetting("Frontend:Root", FrontendRoot);
         builder.UseSetting("Hubs:AllowedOrigins:0", TestHub.Origin);
@@ -250,7 +255,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         });
     }
 
-    public async ValueTask InitializeAsync() => await _db.StartAsync();
+    public async ValueTask InitializeAsync()
+    {
+        if (_db is not null)
+        {
+            await _db.StartAsync();
+        }
+    }
 
     // Before every test: empty tables, projects and remotes directories, the clock at the current second, and (by
     // default) the owner with TOTP enabled.
@@ -386,7 +397,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception)
         {
         }
-        await _db.DisposeAsync();
+        if (_db is not null)
+        {
+            await _db.DisposeAsync();
+        }
         Directory.Delete(ProjectsRoot, recursive: true);
         Directory.Delete(TmuxDirectory, recursive: true);
         Directory.Delete(TerminalHome, recursive: true);
