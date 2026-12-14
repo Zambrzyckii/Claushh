@@ -28,7 +28,7 @@ npm install
 npm start
 ```
 
-Check that the backend is running (the endpoint is anonymous):
+Check that the backend is running (the endpoint is anonymous and answers with HTTP status 200):
 
 ```bash
 curl http://localhost:5080/api/health
