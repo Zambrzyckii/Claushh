@@ -28,6 +28,16 @@ npm install
 npm start
 ```
 
+Check that the backend is running (the endpoint is anonymous):
+
+```bash
+curl http://localhost:5080/api/health
+```
+
+```json
+{"status":"ok"}
+```
+
 The backend reads repositories with libgit2, which comes with the build. Repositories in the projects directory must
 belong to the user the API runs as: libgit2 refuses others, like git's safe.directory.
 
