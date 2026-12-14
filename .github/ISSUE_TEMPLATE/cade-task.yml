@@ -1,0 +1,49 @@
+name: CADE task
+description: A small, well specified task that CADE turns into one pull request. Add the label agent when it is ready.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One or two sentences on what changes and why.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: One line per criterion that a reviewer can check.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: spec adds scenarios, feature implements a merged spec, fix repairs a bug, chore is everything else.
+      options:
+        - spec
+        - feature
+        - fix
+        - chore
+    validations:
+      required: true
+  - type: textarea
+    id: area
+    attributes:
+      label: Area
+      description: The paths or the feature the change touches.
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What the change must not touch.
+  - type: input
+    id: parent
+    attributes:
+      label: Parent
+      description: 'The parent issue as `#<number>`, or empty.'
+  - type: textarea
+    id: depends-on
+    attributes:
+      label: Depends on
+      description: 'One line `- #<number>` per issue that must be merged first. A feature depends on its spec.'
