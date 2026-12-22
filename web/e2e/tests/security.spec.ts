@@ -169,3 +169,13 @@ test('"Log out everywhere" with unsaved files asks a single question before endi
   expect(log).toContain('revoke-others');
   expect(log).toContain('/api/auth/logout');
 });
+
+test('the Security window shows the version in one line, and the mock needs a session for it', async ({ page, request }) => {
+  expect((await request.get('/api/version')).status()).toBe(401);
+  await login(page);
+  const dialog = await openSecurity(page);
+  const version = dialog.locator('.version');
+  await expect(version).toHaveText('Version e2e-1.0.0');
+  // One line: the box is shorter than two lines of text and the text is not cut off.
+  expect(await version.evaluate((el) => el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).fontSize) * 2 && el.scrollWidth <= el.clientWidth)).toBe(true);
+});

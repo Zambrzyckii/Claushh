@@ -11,6 +11,7 @@ import { Dialogs } from '../../core/browser/dialogs';
 import { HardNavigation } from '../../core/browser/hard-navigation';
 import { WebAuthn } from '../../core/browser/webauthn';
 import { SecurityDialog } from './security-dialog';
+import { VERSION_API } from './version-api';
 
 /**
  * Integration: the passkeys of the Security window. Real SecurityDialog, PasskeysStore, PasskeysApi, AuthService and
@@ -95,7 +96,7 @@ describe('Passkeys in the Security window (integration)', () => {
     }
   });
 
-  /** Opens the window and answers its three lists. */
+  /** Opens the window and answers its three lists and the version. */
   async function open(passkeys: object[], logins: object[] = []) {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -108,6 +109,7 @@ describe('Passkeys in the Security window (integration)', () => {
     http.expectOne('/api/auth/sessions').flush([]);
     http.expectOne('/api/auth/logins').flush(logins);
     http.expectOne({ method: 'GET', url: PASSKEYS_API.passkeys }).flush(passkeys);
+    http.expectOne(VERSION_API).flush({ version: 'dev' });
     await render();
     return { root, render };
   }

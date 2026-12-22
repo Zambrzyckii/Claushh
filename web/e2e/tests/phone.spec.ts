@@ -366,3 +366,13 @@ test.describe('passkeys at localhost', () => {
     await expect(tab(page, 'Editor')).toHaveAttribute('aria-selected', 'true');
   });
 });
+
+test('the Security sheet shows the version in one line', async ({ page }) => {
+  await login(page);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('menuitem', { name: 'Security' }).click();
+  const version = page.getByRole('dialog', { name: 'Security' }).locator('.version');
+  await expect(version).toHaveText('Version e2e-1.0.0');
+  // One line: the box is shorter than two lines of text and the text is not cut off.
+  expect(await version.evaluate((el) => el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).fontSize) * 2 && el.scrollWidth <= el.clientWidth)).toBe(true);
+});

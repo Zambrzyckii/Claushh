@@ -1,4 +1,5 @@
-import { Component, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { Passkey } from './passkeys-api';
 import { SessionTimer } from '../../core/auth/session-timer';
@@ -7,11 +8,12 @@ import { Dialogs } from '../../core/browser/dialogs';
 import { formatDateTime } from '../../core/text/format';
 import { PasskeysStore } from './passkeys-store';
 import { SessionsStore } from './sessions-store';
+import { VersionApi } from './version-api';
 
 /**
  * The Security window (opened by the user name in the top bar, on a phone from the menu): time until the session
  * ends, active sessions that can be ended, the passkeys (state and changes: PasskeysStore), login history, "Log out
- * other sessions" and "Log out everywhere".
+ * other sessions" and "Log out everywhere", and the running version in one line.
  * Native `<dialog>` with `showModal()`: focus stays in the window, Esc closes it. On a phone it is a full-screen sheet.
  */
 @Component({
@@ -26,6 +28,10 @@ export class SecurityDialog {
   protected readonly layout = inject(DeviceLayout);
   protected readonly passkeys = inject(PasskeysStore);
   protected readonly sessions = inject(SessionsStore);
+  private readonly versionApi = inject(VersionApi);
+
+  /** The API's version; stays null while loading and when the request fails, so the line is simply not shown. */
+  protected readonly version = signal<string | null>(null);
 
   /** Number of unsaved files. "Log out everywhere" asks about them right away, together with the confirmation. */
   readonly unsavedCount = input(0);
@@ -48,6 +54,15 @@ export class SecurityDialog {
     void this.sessions.load();
     // Apart from the sessions, so a slow or failing passkey list never holds them up.
     void this.passkeys.load();
+    void this.loadVersion();
+  }
+
+  private async loadVersion(): Promise<void> {
+    try {
+      this.version.set(await firstValueFrom(this.versionApi.get()));
+    } catch {
+      this.version.set(null);
+    }
   }
 
   /** Esc comes here too (`(cancel)`), so a typed password and code never stay in the closed window. */

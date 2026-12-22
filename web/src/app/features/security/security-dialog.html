@@ -149,4 +149,8 @@
     </table>
     <p class="muted hint">Don't recognize a login? Log out everywhere and change the password.</p>
   </section>
+
+  @if (version(); as current) {
+    <p class="muted hint version">Version {{ current }}</p>
+  }
 </dialog>
