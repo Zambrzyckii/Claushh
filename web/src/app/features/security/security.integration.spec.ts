@@ -10,6 +10,7 @@ import { EXPIRY_GRACE_MS, SessionTimer } from '../../core/auth/session-timer';
 import { Dialogs } from '../../core/browser/dialogs';
 import { HardNavigation } from '../../core/browser/hard-navigation';
 import { SecurityDialog } from './security-dialog';
+import { VERSION_API } from './version-api';
 
 /**
  * Integration: real AuthService + interceptor + SessionTimer + the Security window.
@@ -204,6 +205,7 @@ describe('Session and security (integration)', () => {
     host.dialog().open();
     http.expectOne('/api/auth/sessions').flush([]);
     http.expectOne('/api/auth/logins').flush([]);
+    http.expectOne(VERSION_API).flush({ version: 'dev' });
     await render();
     const everywhere = Array.from(root.querySelectorAll('button')).find((b) => b.textContent!.includes('Log out everywhere'))!;
 
@@ -235,8 +237,10 @@ describe('Session and security (integration)', () => {
     ];
     http.expectOne('/api/auth/sessions').flush(sessions);
     http.expectOne('/api/auth/logins').flush(logins);
+    http.expectOne(VERSION_API).flush({ version: '1.4.2' });
     await render();
 
+    expect(text(root, '.version')).toBe('Version 1.4.2');
     expect(root.querySelectorAll('tr.session')).toHaveLength(2);
     expect(text(root, 'tr.session--current')).toContain('this session');
     expect(root.querySelectorAll('tr.login--failed')).toHaveLength(1);
@@ -251,5 +255,20 @@ describe('Session and security (integration)', () => {
     http.expectOne('/api/auth/logins').flush(logins);
     await render();
     expect(root.querySelectorAll('tr.session')).toHaveLength(1);
+  });
+
+  it('a failed version request leaves the rest of the window working', async () => {
+    const { root, render, host } = await loggedIn(1800);
+    host.dialog().open();
+    http.expectOne('/api/auth/sessions').flush([
+      { id: 'a', current: true, device: 'Chrome · Linux', ip: '10.0.0.2', createdAt: '2026-09-28T08:00:00Z', lastActivityAt: '2026-09-28T09:00:00Z' }
+    ]);
+    http.expectOne('/api/auth/logins').flush([]);
+    http.expectOne(VERSION_API).flush(null, { status: 500, statusText: 'Server Error' });
+    await render();
+
+    expect(root.querySelector('.version')).toBeNull();
+    expect(root.querySelectorAll('tr.session')).toHaveLength(1);
+    expect(root.querySelector('.error')).toBeNull();
   });
 });

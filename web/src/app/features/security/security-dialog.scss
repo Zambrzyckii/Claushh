@@ -55,6 +55,13 @@ h3 {
   font-size: 12px;
 }
 
+// One line, cut with an ellipsis rather than wrapped.
+.version {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

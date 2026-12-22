@@ -20,6 +20,7 @@ import { passkeyRoutes } from './routes/passkeys.mjs';
 import { searchRoutes } from './routes/search.mjs';
 import { terminalThemeRoutes } from './routes/terminal-theme.mjs';
 import { testControlRoutes } from './routes/test-control.mjs';
+import { versionRoutes } from './routes/version.mjs';
 import { workspaceRoutes } from './routes/workspaces.mjs';
 
 // ---------- HTTP ----------
@@ -43,7 +44,7 @@ async function handle(req, res) {
   // login comes before the generic passkey routes inside routes/passkeys.mjs, and the files routes, which take every
   // other /api/ path, come last before the frontend, which answers every request left. The auth routes may come
   // before the passkey routes because their paths are disjoint.
-  for (const routes of [testControlRoutes, authRoutes, passkeyRoutes, workspaceRoutes, searchRoutes, terminalThemeRoutes, fileRoutes, frontendRoutes]) {
+  for (const routes of [testControlRoutes, authRoutes, passkeyRoutes, workspaceRoutes, searchRoutes, terminalThemeRoutes, versionRoutes, fileRoutes, frontendRoutes]) {
     if (await routes(req, res, url, session)) return;
   }
 }
