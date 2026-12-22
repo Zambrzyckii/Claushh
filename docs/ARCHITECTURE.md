@@ -62,6 +62,7 @@ On the server (decisions: `PLAN.md`, "Deployment decisions"):
 | `src/Git/` | repositories read with libgit2, the git CLI, one lock per repository, the background fetch, remote operations (pull, push, clone), the git API |
 | `src/Terminal/` | the terminal: the API's own tmux server, the terminals, the `/hubs/terminal` hub, the theme API |
 | `src/Health/` | the anonymous `GET /api/health` (`HealthEndpoints`), mapped from `Program.cs` outside the `/api` group |
+| `src/ApiVersion/` | the authorized `GET /api/version` (`VersionEndpoints`), the assembly's informational version; `Claushh.Api.csproj` defaults it to `dev` |
 | `src/Frontend/` | serving the built frontend (`Frontend:Root`) |
 | `src/Claude/` | the console: the claude CLI, conversations, their processes and event log, the `/hubs/console` hub. Not `Console/`, whose namespace would hide `System.Console`. `Translation/` (what the CLI's stream-json lines mean for a turn) |
 | `dotnet-tools.json` | local .NET tools: `dotnet-ef` (`dotnet tool restore`) |
@@ -771,6 +772,7 @@ Endpoints:
 | Method | Path | Description | Authorization |
 |---|---|---|---|
 | GET | `/api/health` | checks whether the API is running | none |
+| GET | `/api/version` | the API's version, the assembly's informational version (`dev` unless a build passes `-p:InformationalVersion=`): `200 {"version":"dev"}` | session |
 | GET | `/api/auth/me` | current session, always a fresh `XSRF-TOKEN` | none (401 without a session) |
 | POST | `/api/auth/login` | password + TOTP, creates a session | none, XSRF token |
 | POST | `/api/auth/passkeys/login-options` | WebAuthn request options for a login with any passkey, and the challenge cookie | none, XSRF token |
