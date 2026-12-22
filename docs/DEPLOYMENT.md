@@ -257,6 +257,10 @@ units, starts the API again when it is enabled and waits up to 60 s for `/api/he
 terminals and console processes; conversations come back. Build and install again also when .NET publishes a security
 patch: the API is a self-contained build, which `pacman -Syu` does not update.
 
+`build` sets the version from the `TAG` environment variable without the leading `v` (`TAG=v1.4.0` gives `1.4.0`), or
+`dev` when `TAG` is not set. After an update the version is shown in the portal's Security window; it comes from
+`GET /api/version`.
+
 Each release on GitHub also carries this build as `claushh-<tag>-linux-x64.tar.gz`, made by
 `.github/workflows/release.yml` with `install.sh build`. To use it instead of building, extract it into an empty
 directory and run `sudo deploy/install.sh install <that directory>` from a checkout of the same tag.
