@@ -63,11 +63,6 @@ export async function killSessions(request: APIRequestContext, options: { keepSo
   await request.post(`${MOCK_ORIGIN}/__test/kill-sessions${options.keepSockets ? '?keepSockets=1' : ''}`);
 }
 
-/** Drops hub connections without ending the session (a brief network failure). The client reconnects. */
-export async function dropSockets(request: APIRequestContext): Promise<void> {
-  await request.post(`${MOCK_ORIGIN}/__test/drop-sockets`);
-}
-
 /**
  * Failures in the mock: `dropInputAck` (this many `Input` batches will be accepted without acknowledgment, dropping the connection),
  * `downAfterDropMs` (after such a drop the hubs are unavailable for this many ms), `attachDelayMs` (delay of `Attach`),

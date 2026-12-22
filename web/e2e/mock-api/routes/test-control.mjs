@@ -1,6 +1,6 @@
 // Test control routes of the e2e mock (`/__test/*`), with which the tests reset the state, shorten the session
-// timeout, end the sessions, read the state, set a file, the terminal theme or a repository's ahead and behind,
-// drop the sockets and inject faults. server.mjs lists the route order.
+// timeout, end the sessions, read the state, set a file, the terminal theme or a repository's ahead and behind
+// and inject faults. server.mjs lists the route order.
 
 import { json, readBody } from '../http.mjs';
 import { reset, snapshotCommitted, state } from '../state.mjs';
@@ -58,12 +58,6 @@ export async function testControlRoutes(req, res, url, session) {
     }
     if (typeof body.ahead === 'number') repo.ahead = body.ahead;
     if (typeof body.behind === 'number') repo.behind = body.behind;
-    json(res, 204);
-    return true;
-  }
-  if (url.pathname === '/__test/drop-sockets') {
-    // Dropped connections without ending the session (e.g. a brief network failure): the client reconnects.
-    for (const socket of [...state.sockets, ...state.terminalSockets]) socket.terminate();
     json(res, 204);
     return true;
   }

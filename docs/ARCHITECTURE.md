@@ -1474,8 +1474,7 @@ Notes on e2e:
   passkey checks accept both origins, and `/__test/*` stays on `127.0.0.1` (`MOCK_ORIGIN` in `helpers.ts`).
   `addVirtualAuthenticator` gives the page Chromium's virtual authenticator (CDP `WebAuthn`), and `addPasskey` adds a
   passkey through the Security window.
-- Failures on demand: `POST /__test/drop-sockets` (drops the hub connections without ending the session),
-  `POST /__test/fault?dropInputAck=N&downAfterDropMs=D&attachDelayMs=M&hubDownMs=K` (loss of `Input` acknowledgments
+- Failures on demand: `POST /__test/fault?dropInputAck=N&downAfterDropMs=D&attachDelayMs=M&hubDownMs=K` (loss of `Input` acknowledgments
   with a D ms outage, a slow `Attach`, hubs unavailable for K ms).
 - A second browser ("second device") via the `newDevice` fixture, so that it is also under CSP control; it gets the project's device options (viewport, user agent, scale, mobile, touch, reduced motion).
 - The session idle time in the mock can be shortened: `POST /__test/session-timeout?idle=<s>`.
