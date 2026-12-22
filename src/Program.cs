@@ -1,4 +1,5 @@
 // API entry point. Stages and decisions: docs/PLAN.md; endpoints, configuration and commands: docs/ARCHITECTURE.md, "Backend".
+using Claushh.Api.ApiVersion;
 using Claushh.Api.Auth;
 using Claushh.Api.Auth.Account;
 using Claushh.Api.Auth.Realtime;
@@ -99,7 +100,7 @@ app.UseAuthorization();
 // Outside the /api group: anonymous and without the XSRF token.
 app.MapHealthEndpoints();
 var api = app.MapGroup("/api").RequireXsrfToken();
-api.MapAuthEndpoints().MapSessionEndpoints().MapPasskeyEndpoints().MapFileEndpoints().MapSearchEndpoints().MapWorkspaceEndpoints().MapGitEndpoints().MapTerminalEndpoints();
+api.MapAuthEndpoints().MapSessionEndpoints().MapPasskeyEndpoints().MapFileEndpoints().MapSearchEndpoints().MapWorkspaceEndpoints().MapGitEndpoints().MapTerminalEndpoints().MapVersionEndpoints();
 // Unknown /api paths: 401 without a session (fallback policy), 404 with one, never another handler's response.
 api.Map("{**path}", () => Results.NotFound());
 // WebSocket only: the frontend skips negotiation, and other transports would only add ways in.

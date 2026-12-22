@@ -3,6 +3,9 @@
   <PropertyGroup>
     <RootNamespace>Claushh.Api</RootNamespace>
     <UserSecretsId>8cbf484a-c81d-4f54-bbbd-21fa40f2f89b</UserSecretsId>
+    <!-- Reported by GET /api/version; a release build passes -p:InformationalVersion=<version>. No source revision is appended. -->
+    <InformationalVersion Condition="'$(InformationalVersion)' == ''">dev</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
