@@ -19,12 +19,13 @@ body:
     id: kind
     attributes:
       label: Kind
-      description: spec adds scenarios, feature implements a merged spec, fix repairs a bug, chore is everything else.
+      description: spec adds scenarios, feature implements a merged spec, fix repairs a bug, epic is split by CADE into issues you approve, chore is everything else.
       options:
         - spec
         - feature
         - fix
         - chore
+        - epic
     validations:
       required: true
   - type: textarea
