@@ -122,6 +122,11 @@ Node's own `localStorage` hides jsdom's (the test environment's). For npm script
 dotnet test    # integration tests; needs Docker (starts PostgreSQL 17 in a container)
 ```
 
+Without Docker, set `CLAUSHH_TEST_DATABASE` to the connection string of a PostgreSQL database; the tests use it instead
+of a container. **The tests empty that database:** they truncate its tables (the account with its TOTP key and passkeys,
+sessions, login history, workspaces, conversations, console rules). It must be a throwaway database, never the
+development or production one.
+
 Also needs the git CLI ≥ 2.45 (some test repositories use `--ref-format=reftable`).
 The console tests run a fake `claude` built with the solution (`tests/Claushh.FakeClaude`); the real CLI is not needed.
 
