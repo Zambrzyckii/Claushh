@@ -97,7 +97,7 @@ and as the package `ghcr.io/zambrzyckii/claushh` (DEPLOYMENT.md, "Updates").
 
 `npm test` in `web/` runs the frontend's integration tests (Vitest), and `npm run e2e` builds the app and runs the
 Playwright tests on the mock backend in `web/e2e/mock-api/`. `dotnet test` runs the backend's integration tests and
-needs Docker. CI runs the frontend's tests on every pull request and every push to `main`. The details, such as the
+needs Docker or a throwaway PostgreSQL database, which the tests empty. CI runs the frontend's tests on every pull request and every push to `main`. The details, such as the
 Node flag the npm scripts set, are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), "Frontend tests" and "Backend tests".
 
 ## Documentation
