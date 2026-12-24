@@ -63,11 +63,13 @@ test('the mock saves like the files API: `absent` creates a file, not a director
   const stale = await save(created, { content: 'x', baseVersion: version });
   expect(stale.status()).toBe(409);
   expect(await stale.json()).toEqual({ currentVersion: 'absent' });
-  expect((await save(created, { content: 'nowy\n', baseVersion: 'absent' })).status()).toBe(200);
+  const creation = await save(created, { content: 'nowy\n', baseVersion: 'absent' });
+  expect(creation.status()).toBe(200);
+  const { version: createdVersion } = await creation.json();
   expect((await mockState(request)).files[created]).toBe('nowy\n');
   const taken = await save(created, { content: 'drugi\n', baseVersion: 'absent' });
   expect(taken.status()).toBe(409);
-  expect((await taken.json()).currentVersion).not.toBe('absent');
+  expect(await taken.json()).toEqual({ currentVersion: createdVersion });
 
   // As in the backend: a save creates a file only in a directory that exists, and a file is no directory.
   expect((await save('prywatne/brak/nowy.md', { content: 'x', baseVersion: 'absent' })).status()).toBe(404);
